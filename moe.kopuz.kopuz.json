@@ -30,20 +30,20 @@
       "build-options": {
         "strip": true,
         "prepend-path": "/app/lib/sdk/rust/bin",
+        "append-path": "/run/build/kopuz/scripts",
         "env": {
           "RUST_BACKTRACE": "1",
           "CARGO_HOME": "/run/build/kopuz/cargo",
           "CARGO_NET_OFFLINE": "true",
           "RUSTY_V8_ARCHIVE": "/run/build/kopuz/librusty.a.gz",
-          "SQLX_OFFLINE": "true",
           "KOPUZ_FLAVOR": "stable"
         }
       },
       "build-commands": [
-        "bash scripts/pin-frontend.sh --no-lock apps/kopuz",
-        "cargo build --frozen --release -p kopuz-kopuzd -p kopuz-ctl",
-        "cargo build --offline --release --manifest-path apps/kopuz/Cargo.toml -p kopuz",
-        "install -Dm755 -t $FLATPAK_DEST/bin target/release/kopuzd target/release/kopuzctl apps/kopuz/target/release/kopuz",
+        "pin-frontend.sh --no-lock apps/kopuz",
+        "cargo build --release -p kopuz-kopuzd -p kopuz-ctl",
+        "cargo build --release --manifest-path apps/kopuz/Cargo.toml -p kopuz",
+        "install -Dm755 -t $FLATPAK_DEST/bin target/release/{kopuzd,kopuzctl} apps/kopuz/target/release/kopuz",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
         "install -Dm644 apps/legacy/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png",
