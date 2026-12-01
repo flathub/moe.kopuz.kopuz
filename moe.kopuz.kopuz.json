@@ -40,8 +40,10 @@
         }
       },
       "build-commands": [
-        "cargo build --frozen --release -p kopuz -p kopuz-kopuzd -p kopuz-ctl",
-        "install -Dm755 -t $FLATPAK_DEST/bin target/release/{kopuz,kopuzd,kopuzctl}",
+        "bash scripts/pin-frontend.sh --no-lock apps/kopuz",
+        "cargo build --frozen --release -p kopuz-kopuzd -p kopuz-ctl",
+        "cargo build --offline --release --manifest-path apps/kopuz/Cargo.toml -p kopuz",
+        "install -Dm755 -t $FLATPAK_DEST/bin target/release/kopuzd target/release/kopuzctl apps/kopuz/target/release/kopuz",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
         "install -Dm644 apps/legacy/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png",
