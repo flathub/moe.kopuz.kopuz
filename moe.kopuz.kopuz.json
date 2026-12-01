@@ -30,18 +30,20 @@
       "build-options": {
         "strip": true,
         "prepend-path": "/app/lib/sdk/rust/bin",
+        "append-path": "/run/build/kopuz/scripts",
         "env": {
           "RUST_BACKTRACE": "1",
           "CARGO_HOME": "/run/build/kopuz/cargo",
           "CARGO_NET_OFFLINE": "true",
           "RUSTY_V8_ARCHIVE": "/run/build/kopuz/librusty.a.gz",
-          "SQLX_OFFLINE": "true",
           "KOPUZ_FLAVOR": "stable"
         }
       },
       "build-commands": [
-        "cargo build --frozen --release -p kopuz -p kopuz-kopuzd -p kopuz-ctl",
-        "install -Dm755 -t $FLATPAK_DEST/bin target/release/{kopuz,kopuzd,kopuzctl}",
+        "pin-frontend.sh --no-lock apps/kopuz",
+        "cargo build --release -p kopuz-kopuzd -p kopuz-ctl",
+        "cargo build --release --manifest-path apps/kopuz/Cargo.toml -p kopuz",
+        "install -Dm755 -t $FLATPAK_DEST/bin target/release/{kopuzd,kopuzctl} apps/kopuz/target/release/kopuz",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
         "install -Dm644 apps/legacy/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png",
@@ -51,8 +53,8 @@
         {
           "type": "git",
           "url": "https://github.com/Kopuz-org/kopuz.git",
-          "tag": "v1.0.1",
-          "commit": "77c30e9478d028b138f93076709a6e1cd06cdf62",
+          "tag": "v1.1.0",
+          "commit": "fafa7a3029d743f58ae29d780e23b98626ae77c8",
           "x-checker-data": {
             "type": "git",
             "is-main-source": true,

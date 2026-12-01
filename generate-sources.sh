@@ -24,10 +24,11 @@ if [[ -f "$CUR_DIR/Cargo.lock" ]]; then
     REPO_DIR="$CUR_DIR"
 else
     git clone https://github.com/Kopuz-org/kopuz.git
+    git -C kopuz submodule init
+    git -C kopuz pull --recurse-submodules
     git -C kopuz checkout "$COMMIT"
     REPO_DIR="$WORKDIR/kopuz"
 fi
-
 
 python -m venv venv
 
@@ -41,7 +42,31 @@ source ./venv/bin/activate
 
 pip install flatpak-cargo-generator
 
-flatpak-cargo-generator "$REPO_DIR/Cargo.lock" -o "cargo-sources.json"
+flatpak-cargo-generator "$REPO_DIR/Cargo.lock" -o "cargo-sources-outer.json"
+
+flatpak-cargo-generator "$REPO_DIR/apps/kopuz/Cargo.lock" -o "cargo-sources-inner.json"
+
+jq -s '
+    map(.[])
+    | unique | sort_by(.type == "shell")
+' cargo-sources-outer.json cargo-sources-inner.json > "merged-cargo-sources.json"
+
+jq '
+    (
+    map(select(.type == "inline" and .dest == "cargo" and ."dest-filename" == "config") | .contents) as $items
+    | $items | map(
+        select(. as $x | ($items | map(select(. != $x and contains($x))) | length) == 0)
+    ) | join("\n")
+    ) as $merged_contents | map(
+        select(.type != "inline" or .dest != "cargo" or ."dest-filename" != "config")
+    ) | . + [{
+        "type": "inline",
+        "contents": $merged_contents,
+        "dest": "cargo",
+        "dest-filename": "config"
+    }]
+' merged-cargo-sources.json > cargo-sources.json
+
 
 make_asset_source() {
     releases=$(curl -fsSL "$1")
