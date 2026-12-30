@@ -61,7 +61,7 @@
         "install -Dm755 -t $FLATPAK_DEST/bin target/release/{kopuzd,kopuzctl,kopuz}",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
-        "install -Dm644 apps/kopuz/assets/logo.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg"
+        "install -Dm644 $FLATPAK_ID.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg"
       ],
       "sources": [
         {
@@ -74,6 +74,10 @@
             "is-main-source": true,
             "tag-pattern": "^v(\\d+\\.\\d+\\.\\d+)$"
           }
+        },
+        {
+          "type": "file",
+          "path": "moe.kopuz.kopuz.svg"
         },
         "rust.json",
         "cargo-sources.json",
